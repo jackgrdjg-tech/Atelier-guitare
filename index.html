@@ -1,0 +1,2526 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atelier Guitare — Application Web Autonome</title>
+  <style>
+    /* =====================================================================
+     * 1. Variables de thème sombre et styles globaux
+     * ===================================================================== */
+    :root {
+      --fond: #0f172a;
+      --fond-profond: #0b1220;
+      --panneau: #1e293b;
+      --panneau-clair: #273549;
+      --texte: #f1f5f9;
+      --texte-doux: #94a3b8;
+      --bordure: #334155;
+      --accent: #f59e0b;
+      --accent-clair: #fbbf24;
+      --succes: #22c55e;
+      --danger: #ef4444;
+      --doigt-1: #3b82f6; /* Index */
+      --doigt-2: #22c55e; /* Majeur */
+      --doigt-3: #f59e0b; /* Annulaire */
+      --doigt-4: #a855f7; /* Auriculaire */
+      --ombre: 0 10px 25px rgba(0, 0, 0, 0.35);
+      --rayon: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--fond) 45%);
+      color: var(--texte);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 14px;
+    }
+
+    /* Masquage strict pour l'isolation totale des écrans */
+    .cache {
+      display: none !important;
+    }
+
+    .conteneur {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    /* =====================================================================
+     * 2. En-tête principal (visible uniquement sur l'écran 'accueil')
+     * ===================================================================== */
+    header#entete-principal {
+      background: rgba(30, 41, 59, 0.94);
+      border: 1px solid var(--bordure);
+      border-radius: var(--rayon);
+      padding: 18px 20px;
+      box-shadow: var(--ombre);
+      display: grid;
+      gap: 14px;
+    }
+
+    .entete-haut {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .identite {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-boite {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-clair);
+      flex-shrink: 0;
+    }
+
+    .identite h1 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .identite p {
+      font-size: 0.86rem;
+      color: var(--texte-doux);
+    }
+
+    .badges-entete {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--fond-profond);
+      border: 1px solid var(--bordure);
+      color: var(--texte-doux);
+    }
+
+    .badge.accent {
+      color: var(--accent-clair);
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    /* =====================================================================
+     * 3. Boutons, cartes et formulaires
+     * ===================================================================== */
+    button {
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--texte);
+      background: var(--panneau-clair);
+      border: 1px solid var(--bordure);
+      border-radius: 10px;
+      padding: 9px 14px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      background: #334155;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button.principal {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent-clair);
+      font-weight: 700;
+    }
+
+    button.principal:hover {
+      background: var(--accent-clair);
+    }
+
+    button.actif {
+      background: var(--succes);
+      color: #052e16;
+      border-color: #4ade80;
+      font-weight: 700;
+    }
+
+    button.danger {
+      border-color: rgba(239, 68, 68, 0.6);
+      color: #fecaca;
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    button.danger:hover {
+      background: rgba(239, 68, 68, 0.24);
+      border-color: var(--danger);
+    }
+
+    .btn-retour-menu {
+      background: var(--fond-profond);
+      border-color: var(--accent);
+      color: var(--accent-clair);
+      font-weight: 700;
+    }
+
+    .carte {
+      background: rgba(30, 41, 59, 0.95);
+      border: 1px solid var(--bordure);
+      border-radius: var(--rayon);
+      padding: 20px;
+      box-shadow: var(--ombre);
+      display: grid;
+      gap: 16px;
+    }
+
+    .entete-section {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .entete-section h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--accent-clair);
+    }
+
+    .sous-titre {
+      font-size: 0.88rem;
+      color: var(--texte-doux);
+    }
+
+    .ligne-boutons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .grille-controles {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .groupe-champ {
+      background: var(--panneau-clair);
+      border: 1px solid var(--bordure);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 0.84rem;
+      color: var(--texte-doux);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    label strong {
+      color: var(--texte);
+      font-size: 0.95rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--fond-profond);
+      color: var(--texte);
+      border: 1px solid var(--bordure);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    textarea {
+      resize: none;
+      overflow-y: hidden;
+      min-height: 40px;
+    }
+
+    .message-statut {
+      font-size: 0.88rem;
+      padding: 10px 13px;
+      border-radius: 8px;
+      background: var(--fond-profond);
+      border-left: 4px solid var(--accent);
+      color: var(--texte);
+    }
+
+    .message-statut.succes {
+      border-left-color: var(--succes);
+    }
+
+    .message-statut.erreur {
+      border-left-color: var(--danger);
+      color: #fecaca;
+    }
+
+    /* =====================================================================
+     * 4. Écran Accueil (Menu principal en cartes)
+     * ===================================================================== */
+    .barre-niveau {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--fond-profond);
+      border: 1px solid var(--bordure);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .grille-menu {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+    }
+
+    .carte-menu {
+      text-align: left;
+      background: var(--fond-profond);
+      border: 1px solid var(--bordure);
+      border-radius: var(--rayon);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.14s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .carte-menu:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      background: #132036;
+    }
+
+    .carte-menu-haut {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+    }
+
+    .icone-module {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: 800;
+    }
+
+    .icone-bleu { background: rgba(59, 130, 246, 0.18); border: 1px solid rgba(59, 130, 246, 0.45); color: #60a5fa; }
+    .icone-ambre { background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(245, 158, 11, 0.45); color: #fbbf24; }
+    .icone-vert { background: rgba(34, 197, 94, 0.18); border: 1px solid rgba(34, 197, 94, 0.45); color: #4ade80; }
+    .icone-violet { background: rgba(168, 85, 247, 0.18); border: 1px solid rgba(168, 85, 247, 0.45); color: #c084fc; }
+
+    .carte-menu h3 {
+      font-size: 1.08rem;
+      color: var(--texte);
+    }
+
+    .carte-menu p {
+      font-size: 0.86rem;
+      color: var(--texte-doux);
+      font-weight: 400;
+    }
+
+    .fleche-ouvrir {
+      font-size: 0.82rem;
+      color: var(--accent-clair);
+      font-weight: 700;
+    }
+
+    /* =====================================================================
+     * 5. Écran Accords : Diagramme vertical mobile & Manche 12 cases dépliable
+     * ===================================================================== */
+    .panneau-details-accord {
+      display: grid;
+      grid-template-columns: minmax(190px, 240px) 1fr;
+      gap: 16px;
+      background: var(--fond-profond);
+      border: 1px solid var(--bordure);
+      border-radius: 12px;
+      padding: 16px;
+      align-items: center;
+    }
+
+    @media (max-width: 680px) {
+      .panneau-details-accord {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+    }
+
+    .boite-diagramme-vertical {
+      background: var(--panneau);
+      border: 1px solid var(--bordure);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 240px;
+    }
+
+    .legende-doigts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .puce-doigt {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--panneau);
+      border: 1px solid var(--bordure);
+    }
+
+    .rond-couleur {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .liste-placements {
+      list-style: none;
+      display: grid;
+      gap: 6px;
+      font-size: 0.9rem;
+    }
+
+    .liste-placements li {
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--panneau);
+      border: 1px solid var(--bordure);
+    }
+
+    .zone-manche {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--fond-profond);
+      border: 1px solid var(--bordure);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    svg#manche-svg {
+      width: 100%;
+      min-width: 740px;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    /* =====================================================================
+     * 6. Écran Pupitre / Partitions défilantes
+     * ===================================================================== */
+    .scene-pupitre {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 760px) {
+      .scene-pupitre {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .carte-accord-pupitre {
+      background: var(--fond-profond);
+      border: 2px solid var(--accent);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-around;
+      gap: 16px;
+    }
+
+    .carte-accord-suivant {
+      background: var(--fond-profond);
+      border: 1px dashed var(--bordure);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .symbole-geant {
+      font-size: clamp(2.8rem, 7vw, 4.4rem);
+      font-weight: 900;
+      color: var(--accent-clair);
+      line-height: 1;
+    }
+
+    .symbole-suivant {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      color: var(--texte);
+      line-height: 1;
+    }
+
+    .timeline-mesures {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .cellule-mesure {
+      min-width: 82px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--fond-profond);
+      border: 1px solid var(--bordure);
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .cellule-mesure:hover {
+      border-color: var(--accent);
+    }
+
+    .cellule-mesure.en-cours {
+      background: rgba(245, 158, 11, 0.25);
+      border: 2px solid var(--accent-clair);
+    }
+
+    .cellule-mesure .num {
+      font-size: 0.72rem;
+      color: var(--texte-doux);
+      display: block;
+    }
+
+    .cellule-mesure .acc {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--texte);
+    }
+
+    #ecran-pupitre:fullscreen {
+      background: var(--fond);
+      padding: 24px;
+      overflow-y: auto;
+      align-content: start;
+    }
+
+    /* =====================================================================
+     * 7. Métronome (pastilles visuelles)
+     * ===================================================================== */
+    .barre-temps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .pastille-temps {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--fond-profond);
+      border: 2px solid var(--bordure);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--texte-doux);
+      transition: transform 0.06s ease, background 0.06s ease;
+    }
+
+    .pastille-temps.accent {
+      border-color: var(--accent);
+    }
+
+    .pastille-temps.allumee {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent-clair);
+      transform: scale(1.14);
+    }
+
+    /* =====================================================================
+     * 8. Journal & modales personnalisées
+     * ===================================================================== */
+    .conteneur-tableau {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table.tableau-journal {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    table.tableau-journal th,
+    table.tableau-journal td {
+      text-align: left;
+      padding: 10px;
+      border-bottom: 1px solid var(--bordure);
+    }
+
+    table.tableau-journal th {
+      color: var(--texte-doux);
+      font-weight: 600;
+      background: var(--fond-profond);
+    }
+
+    .voile-modale {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .boite-modale {
+      width: 100%;
+      max-width: 480px;
+      background: var(--panneau);
+      border: 1px solid var(--bordure);
+      border-radius: var(--rayon);
+      padding: 20px;
+      box-shadow: var(--ombre);
+      display: grid;
+      gap: 14px;
+    }
+
+    .boite-modale h3 {
+      font-size: 1.1rem;
+      color: var(--accent-clair);
+    }
+
+    .boite-modale p {
+      font-size: 0.92rem;
+      color: var(--texte-doux);
+    }
+
+    .boite-modale pre {
+      background: var(--fond-profond);
+      border: 1px solid var(--bordure);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.8rem;
+      overflow-x: auto;
+      color: #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+  <div class="conteneur">
+    <!-- =================================================================
+         EN-TÊTE PRINCIPAL (visible uniquement sur l'écran 'accueil')
+         ================================================================= -->
+    <header id="entete-principal">
+      <div class="entete-haut">
+        <div class="identite">
+          <div class="logo-boite" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m11.9 12.1 4.5-4.5"/>
+              <path d="M20.1 2.3a1 1 0 0 0-1.4 0l-1.1 1.1A2 2 0 0 0 17 4.8v1.3a2 2 0 0 1-.6 1.4 2 2 0 0 1 1.4-.6h1.3a2 2 0 0 0 1.4-.6l1.2-1.1a1 1 0 0 0 0-1.4z"/>
+              <path d="m6 16 2 2"/>
+              <path d="M8.2 9.9C8.7 8.8 9.8 8 11 8c2.8 0 5 2.2 5 5 0 1.2-.8 2.3-1.9 2.8l-.9.4A2 2 0 0 0 12 18a4 4 0 0 1-4 4c-3.3 0-6-2.7-6-6a4 4 0 0 1 4-4 2 2 0 0 0 1.8-1.2z"/>
+            </svg>
+          </div>
+          <div>
+            <h1>Atelier Guitare</h1>
+            <p>100 % local, hors ligne et sans abonnement — métronome, accords et pupitre.</p>
+          </div>
+        </div>
+
+        <div class="badges-entete">
+          <span class="badge accent" id="badge-niveau">Niveau : Débutant</span>
+          <span class="badge" id="badge-accordage">Accordage : EADGBE</span>
+          <span class="badge accent" id="badge-temps-total">Pratique : 15 min</span>
+        </div>
+      </div>
+
+      <!-- Sélecteur de niveau directement sur l'accueil -->
+      <div class="barre-niveau">
+        <div class="ligne-boutons">
+          <span style="font-size:0.88rem; color:var(--texte-doux); font-weight:700;">Votre niveau :</span>
+          <button type="button" class="btn-niveau" data-niveau="debutant">Débutant (8)</button>
+          <button type="button" class="btn-niveau" data-niveau="intermediaire">Intermédiaire (16)</button>
+          <button type="button" class="btn-niveau" data-niveau="avance">Avancé / Barrés (19)</button>
+        </div>
+        <span class="badge" id="resume-accueil">8 accords accessibles · 3 partitions</span>
+      </div>
+    </header>
+
+    <!-- =================================================================
+         ÉCRAN 1 : ACCUEIL (Menu principal)
+         ================================================================= -->
+    <section id="ecran-accueil" class="carte" aria-labelledby="titre-accueil">
+      <div class="entete-section">
+        <div>
+          <h2 id="titre-accueil">Menu principal</h2>
+          <p class="sous-titre">Sélectionnez un module pour l'ouvrir seul à l'écran, sans distraction.</p>
+        </div>
+      </div>
+
+      <div class="grille-menu">
+        <button type="button" class="carte-menu" data-ecran="accords">
+          <div class="carte-menu-haut">
+            <span class="icone-module icone-bleu" aria-hidden="true">♪</span>
+            <span class="fleche-ouvrir">Ouvrir →</span>
+          </div>
+          <h3>1. Apprendre les accords</h3>
+          <p>Grille verticale compacte optimisée mobile, doigts colorés 1 à 4, écoute et manche 12 cases dépliable.</p>
+        </button>
+
+        <button type="button" class="carte-menu" data-ecran="pupitre">
+          <div class="carte-menu-haut">
+            <span class="icone-module icone-ambre" aria-hidden="true">♫</span>
+            <span class="fleche-ouvrir">Ouvrir →</span>
+          </div>
+          <h3>2. Jouer une partition (Pupitre)</h3>
+          <p>Défilement automatique ultra-fiable, diagramme des doigts en cours, nom seul du suivant pour la mémoire.</p>
+        </button>
+
+        <button type="button" class="carte-menu" data-ecran="metronome">
+          <div class="carte-menu-haut">
+            <span class="icone-module icone-vert" aria-hidden="true">♩</span>
+            <span class="fleche-ouvrir">Ouvrir →</span>
+          </div>
+          <h3>3. Métronome</h3>
+          <p>BPM réglable (35 à 220), tap tempo, signature rythmique, volume, accentuation et pastilles visuelles.</p>
+        </button>
+
+        <button type="button" class="carte-menu" data-ecran="journal">
+          <div class="carte-menu-haut">
+            <span class="icone-module icone-violet" aria-hidden="true">▤</span>
+            <span class="fleche-ouvrir">Ouvrir →</span>
+          </div>
+          <h3>4. Journal &amp; JSON</h3>
+          <p>Enregistrez vos séances, suivez votre temps cumulé et importez/exportez toutes vos données en JSON.</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         ÉCRAN 2 : ACCORDS (optimisé mobile + manche 12 cases repliable)
+         ================================================================= -->
+    <section id="ecran-accords" class="carte cache" aria-labelledby="titre-accords">
+      <div class="entete-section">
+        <div class="ligne-boutons">
+          <button type="button" class="btn-retour-menu" data-ecran="accueil">← Menu principal</button>
+          <div>
+            <h2 id="titre-accords">Apprendre les accords</h2>
+            <p class="sous-titre">Grille verticale des doigts visible immédiatement. Dépliez le manche 12 cases au besoin.</p>
+          </div>
+        </div>
+        <div class="ligne-boutons">
+          <button type="button" id="btn-orientation">Mode : Droitier</button>
+          <button type="button" id="btn-jouer-accord" class="principal">Écouter l'accord</button>
+        </div>
+      </div>
+
+      <!-- Boutons des accords filtrés par niveau -->
+      <div class="ligne-boutons" style="justify-content:space-between;">
+        <div class="ligne-boutons" id="liste-accords"></div>
+        <span class="badge" id="compteur-accords">8 accord(s)</span>
+      </div>
+
+      <!-- Schéma principal unique par défaut : grille verticale SVG + rappel corde par corde -->
+      <div class="panneau-details-accord">
+        <div class="boite-diagramme-vertical">
+          <strong id="titre-diagramme-vertical" style="font-size:1.05rem; color:var(--accent-clair);">Em — Mi mineur</strong>
+          <div id="conteneur-diagramme-vertical"></div>
+        </div>
+
+        <div>
+          <div class="legende-doigts">
+            <span class="puce-doigt"><span class="rond-couleur" style="background:var(--doigt-1);">1</span> Index</span>
+            <span class="puce-doigt"><span class="rond-couleur" style="background:var(--doigt-2);">2</span> Majeur</span>
+            <span class="puce-doigt"><span class="rond-couleur" style="background:var(--doigt-3);">3</span> Annulaire</span>
+            <span class="puce-doigt"><span class="rond-couleur" style="background:var(--doigt-4);">4</span> Auriculaire</span>
+          </div>
+          <ul class="liste-placements" id="liste-placements-doigts"></ul>
+        </div>
+      </div>
+
+      <!-- Manche horizontal 12 cases (fermé par défaut) -->
+      <div class="ligne-boutons" style="justify-content:space-between;">
+        <button type="button" id="btn-toggle-manche">Explorer le manche (12 cases)</button>
+        <button type="button" id="btn-mode-affichage" class="cache">Affichage : Doigts (1-4)</button>
+      </div>
+
+      <div id="conteneur-manche-repliable" class="cache" style="display:grid; gap:10px;">
+        <div class="zone-manche">
+          <svg id="manche-svg" viewBox="0 0 980 260" width="980" height="260" role="img" aria-label="Manche de guitare interactif de 12 cases"></svg>
+        </div>
+        <div class="ligne-boutons" style="justify-content:space-between;">
+          <span class="badge" id="info-accord-actif">Accord sélectionné : Mi mineur (Em)</span>
+          <span class="badge accent" id="info-note-cliquee">Cliquez sur une case du manche pour écouter la note.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         ÉCRAN 3 : PUPITRE / PARTITIONS (Défilement setInterval ultra-fiable)
+         ================================================================= -->
+    <section id="ecran-pupitre" class="carte cache" aria-labelledby="titre-pupitre">
+      <div class="entete-section">
+        <div class="ligne-boutons">
+          <button type="button" class="btn-retour-menu" data-ecran="accueil">← Menu principal</button>
+          <div>
+            <h2 id="titre-pupitre">Pupitre / Partitions défilantes</h2>
+            <p class="sous-titre">Accord en cours avec schéma des doigts ; nom seul du suivant pour travailler la mémoire.</p>
+          </div>
+        </div>
+        <div class="ligne-boutons">
+          <button type="button" id="btn-pupitre-plein-ecran">Plein écran pupitre</button>
+          <button type="button" id="btn-pupitre-exemple">Exemple format JSON</button>
+          <button type="button" id="btn-pupitre-importer">Importer des partitions JSON</button>
+          <input type="file" id="champ-fichier-partitions" accept="application/json,.json" class="cache">
+        </div>
+      </div>
+
+      <div class="grille-controles">
+        <div class="groupe-champ">
+          <label for="select-partition">Morceau / Enchaînement</label>
+          <select id="select-partition"></select>
+        </div>
+
+        <div class="groupe-champ">
+          <label for="curseur-vitesse-pupitre">Vitesse de lecture <strong id="valeur-vitesse-pupitre">100 %</strong></label>
+          <input type="range" id="curseur-vitesse-pupitre" min="50" max="150" step="5" value="100">
+          <span class="sous-titre" id="info-bpm-effectif" style="font-size:0.8rem;">Tempo effectif : 76 BPM</span>
+        </div>
+
+        <div class="groupe-champ" style="justify-content:center;">
+          <div class="ligne-boutons" style="justify-content:space-between;">
+            <button type="button" id="btn-pupitre-lire" class="principal">Démarrer</button>
+            <label style="cursor:pointer; justify-content:flex-start;">
+              <input type="checkbox" id="case-pupitre-boucle" checked>
+              Boucle
+            </label>
+          </div>
+          <div class="barre-temps" id="pupitre-barre-temps" style="margin-top:4px;"></div>
+        </div>
+      </div>
+
+      <div class="scene-pupitre">
+        <div class="carte-accord-pupitre">
+          <div style="text-align:center;">
+            <div class="ligne-boutons" style="justify-content:center; margin-bottom:6px;">
+              <span class="badge accent">EN COURS</span>
+              <span class="badge accent cache" id="badge-capo-pupitre">Capo case 5</span>
+            </div>
+            <div class="symbole-geant" id="pupitre-accord-courant">Em</div>
+            <p class="sous-titre" id="pupitre-rappel-courant" style="margin-top:6px;">C5k2(2) · C4k2(3)</p>
+          </div>
+          <div id="pupitre-diagramme-courant"></div>
+        </div>
+
+        <div class="carte-accord-suivant">
+          <span class="badge">SUIVANT</span>
+          <div class="symbole-suivant" id="pupitre-accord-suivant">C</div>
+          <p class="sous-titre" style="font-size:0.82rem; text-align:center;">Anticipez le placement de mémoire</p>
+        </div>
+      </div>
+
+      <div>
+        <p class="sous-titre" style="margin-bottom:8px;">Timeline des mesures (cliquez pour sauter à une mesure) :</p>
+        <div class="timeline-mesures" id="pupitre-timeline"></div>
+      </div>
+
+      <!-- Bloc d'import / création de partition en 2 temps (Photo / PDF / Texte via Gemini) -->
+      <div class="groupe-champ" style="background:var(--fond-profond); border-color:rgba(245,158,11,0.45); gap:12px;">
+        <div>
+          <h3 style="font-size:1.02rem; color:var(--accent-clair); margin-bottom:4px;">Importer ou créer une partition (Photo / PDF / Texte via Gemini)</h3>
+          <p class="sous-titre" style="font-size:0.84rem;">
+            1) Copiez le prompt ci-dessous et envoyez-le à Gemini avec votre photo, PDF ou texte de partition.
+            2) Collez ensuite le bloc JSON renvoyé ici pour l'ajouter immédiatement au catalogue.
+          </p>
+        </div>
+
+        <div class="ligne-boutons">
+          <button type="button" id="btn-copier-prompt-gemini" class="principal">Copier le prompt Gemini</button>
+          <span class="badge" id="badge-copie-prompt">Format strict : 19 accords supportés</span>
+        </div>
+
+        <div style="display:grid; gap:6px;">
+          <label for="champ-json-gemini">Coller ici le JSON généré par Gemini</label>
+          <textarea id="champ-json-gemini" rows="4" placeholder='Exemple : { "id": "part_xxx", "titre": "Mon morceau", "artiste": "...", "niveau": "debutant", "bpm": 80, "signature": 4, "mesures": [ { "accord": "Em", "temps": 4 } ] }'></textarea>
+        </div>
+
+        <div class="ligne-boutons" style="justify-content:space-between;">
+          <button type="button" id="btn-ajouter-partition-gemini" class="actif">Ajouter la partition au catalogue</button>
+          <button type="button" id="btn-vider-json-gemini">Vider</button>
+        </div>
+      </div>
+
+      <div id="statut-pupitre" class="message-statut">Prêt pour la lecture. Sélectionnez un morceau et appuyez sur Démarrer.</div>
+    </section>
+
+    <!-- =================================================================
+         ÉCRAN 4 : MÉTRONOME
+         ================================================================= -->
+    <section id="ecran-metronome" class="carte cache" aria-labelledby="titre-metronome">
+      <div class="entete-section">
+        <div class="ligne-boutons">
+          <button type="button" class="btn-retour-menu" data-ecran="accueil">← Menu principal</button>
+          <div>
+            <h2 id="titre-metronome">Métronome</h2>
+            <p class="sous-titre">Horloge visuelle et sonore robuste (ne se bloque jamais même si le son est refusé).</p>
+          </div>
+        </div>
+        <div class="ligne-boutons">
+          <button type="button" id="btn-metronome-toggle" class="principal">Démarrer</button>
+          <button type="button" id="btn-tap-tempo">Tap tempo</button>
+        </div>
+      </div>
+
+      <div class="barre-temps" id="metronome-barre-temps" aria-live="off"></div>
+
+      <div class="grille-controles">
+        <div class="groupe-champ">
+          <label for="curseur-bpm">Tempo (BPM) <strong id="valeur-bpm">80</strong></label>
+          <input type="range" id="curseur-bpm" min="35" max="220" value="80">
+          <div class="ligne-boutons">
+            <button type="button" data-delta-bpm="-5">-5</button>
+            <button type="button" data-delta-bpm="-1">-1</button>
+            <button type="button" data-delta-bpm="1">+1</button>
+            <button type="button" data-delta-bpm="5">+5</button>
+          </div>
+        </div>
+
+        <div class="groupe-champ">
+          <label for="select-signature">Signature rythmique</label>
+          <select id="select-signature">
+            <option value="2">2/4 (2 temps)</option>
+            <option value="3">3/4 (3 temps)</option>
+            <option value="4" selected>4/4 (4 temps)</option>
+            <option value="6">6/8 (6 temps)</option>
+          </select>
+        </div>
+
+        <div class="groupe-champ">
+          <label for="curseur-volume">Volume <strong id="valeur-volume">70 %</strong></label>
+          <input type="range" id="curseur-volume" min="0" max="100" value="70">
+          <label style="justify-content:flex-start; cursor:pointer; margin-top:6px;">
+            <input type="checkbox" id="case-accent" checked>
+            Accentuer le temps 1
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         ÉCRAN 5 : JOURNAL & DONNÉES JSON
+         ================================================================= -->
+    <section id="ecran-journal" class="carte cache" aria-labelledby="titre-journal">
+      <div class="entete-section">
+        <div class="ligne-boutons">
+          <button type="button" class="btn-retour-menu" data-ecran="accueil">← Menu principal</button>
+          <div>
+            <h2 id="titre-journal">Journal de pratique &amp; Données JSON</h2>
+            <p class="sous-titre">Sauvegarde automatique dans le navigateur (localStorage) + export/import portable.</p>
+          </div>
+        </div>
+        <div class="ligne-boutons">
+          <button type="button" id="btn-exporter-json" class="principal">Exporter JSON</button>
+          <button type="button" id="btn-importer-json">Importer JSON</button>
+          <input type="file" id="champ-fichier-json" accept="application/json,.json" class="cache">
+          <button type="button" id="btn-reinitialiser" class="danger">Réinitialiser</button>
+        </div>
+      </div>
+
+      <div id="zone-statut" class="message-statut">Données chargées localement dans votre navigateur.</div>
+
+      <div class="grille-controles">
+        <div class="groupe-champ">
+          <label for="champ-duree">Durée de la séance (minutes)</label>
+          <input type="number" id="champ-duree" min="1" max="300" value="15">
+        </div>
+        <div class="groupe-champ">
+          <label for="champ-note-seance">Note rapide de pratique</label>
+          <textarea id="champ-note-seance" rows="1" placeholder="Ex. Transition Em -> C fluide à 80 BPM"></textarea>
+        </div>
+        <div class="groupe-champ" style="justify-content:flex-end;">
+          <button type="button" id="btn-ajouter-seance" class="principal">Enregistrer la séance</button>
+        </div>
+      </div>
+
+      <div class="conteneur-tableau">
+        <table class="tableau-journal">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Accord / Focus</th>
+              <th>BPM</th>
+              <th>Durée</th>
+              <th>Note</th>
+            </tr>
+          </thead>
+          <tbody id="corps-journal"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modale personnalisée : confirmation de réinitialisation -->
+  <div id="modale-confirmation" class="voile-modale cache" role="dialog" aria-modal="true" aria-labelledby="titre-modale-confirm">
+    <div class="boite-modale">
+      <h3 id="titre-modale-confirm">Confirmer la réinitialisation</h3>
+      <p>Toutes les séances, préférences et partitions importées localement seront remplacées par les données par défaut.</p>
+      <div class="ligne-boutons" style="justify-content:flex-end;">
+        <button type="button" id="btn-annuler-reinit">Annuler</button>
+        <button type="button" id="btn-confirmer-reinit" class="danger">Oui, réinitialiser</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale personnalisée : exemple de JSON pour les partitions -->
+  <div id="modale-exemple-json" class="voile-modale cache" role="dialog" aria-modal="true" aria-labelledby="titre-modale-exemple">
+    <div class="boite-modale" style="max-width:560px;">
+      <h3 id="titre-modale-exemple">Exemple de fichier JSON (partitions)</h3>
+      <p>Utilisez cette structure pour importer vos propres enchaînements dans le pupitre :</p>
+      <pre id="code-exemple-json"></pre>
+      <div class="ligne-boutons" style="justify-content:flex-end;">
+        <button type="button" id="btn-copier-exemple">Copier l'exemple</button>
+        <button type="button" id="btn-fermer-exemple" class="principal">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      "use strict";
+
+      /* ===================================================================
+       * 1. Constantes pédagogiques et données par défaut
+       * =================================================================== */
+      const CLE_STOCKAGE = "atelier_guitare_v4_local";
+      const NOTES_CHROMATIQUES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+      const MIDI_CORDES_VIDE = [40, 45, 50, 55, 59, 64]; // Mi2 La2 Ré3 Sol3 Si3 Mi4
+      const NOMS_CORDES = ["E", "A", "D", "G", "B", "e"];
+      const NUMEROS_CORDES = [6, 5, 4, 3, 2, 1];
+      const REPERES_CASES = [3, 5, 7, 9, 12];
+
+      const COULEURS_DOIGTS = {
+        1: "#3b82f6",
+        2: "#22c55e",
+        3: "#f59e0b",
+        4: "#a855f7"
+      };
+
+      const NOMS_DOIGTS = {
+        1: "Index",
+        2: "Majeur",
+        3: "Annulaire",
+        4: "Auriculaire"
+      };
+
+      const RANGS_NIVEAUX = {
+        debutant: 1,
+        intermediaire: 2,
+        avance: 3
+      };
+
+      const LIBELLES_NIVEAUX = {
+        debutant: "Débutant",
+        intermediaire: "Intermédiaire",
+        avance: "Avancé / Barrés"
+      };
+
+      const EXEMPLE_PARTITIONS_JSON = [
+        {
+          id: "part_perso_01",
+          titre: "Ballade ouverte personnalisée",
+          artiste: "Auteur",
+          niveau: "debutant",
+          bpm: 78,
+          signature: 4,
+          mesures: [
+            { accord: "Em", temps: 4 },
+            { accord: "C", temps: 4 },
+            { accord: "G", temps: 4 },
+            { accord: "D", temps: 4 }
+          ]
+        }
+      ];
+
+      const PROMPT_GEMINI_PARTITIONS = `Tu es un assistant spécialisé en transcription musicale pour guitare.
+Analyse la photo, le PDF ou le texte de partition / grille d'accords que je vais te fournir.
+
+Retourne UNIQUEMENT un bloc JSON strictement valide (sans aucun texte ni commentaire avant ou après) en respectant EXACTEMENT ce format :
+{
+  "id": "part_nom_court",
+  "titre": "Titre du morceau",
+  "artiste": "Nom de l'artiste (ou vide)",
+  "niveau": "debutant|intermediaire|avance",
+  "bpm": 80,
+  "signature": 4,
+  "subdivision": 1,
+  "capo": 0,
+  "mesures": [
+    { "accord": "Em", "temps": 4 },
+    { "accord": "C", "temps": 4 }
+  ]
+}
+
+Règles impératives :
+- Utilise uniquement les symboles d'accords supportés par l'application : Em, E, Am, A, C, D, Dm, G, E7, A7, D7, G7, Am7, Cmaj7, Cadd9, F*, F, Bm, B7.
+- Si un accord n'est pas dans la liste, choisis la variante la plus proche dans cette liste.
+- Le champ "niveau" doit être exactement "debutant", "intermediaire" ou "avance".
+- "subdivision" doit être un entier : 1 (noires), 2 (croches), 3 (triolets) ou 4 (doubles croches).
+- "capo" doit être un entier (0 si aucun capodastre).
+- Chaque entrée de "mesures" doit contenir "accord" (chaîne) et "temps" (nombre entier, ex. 4).
+- Si le BPM n'est pas indiqué, estime un tempo raisonnable (ex. 80).`;
+
+      // 19 accords classés par niveau cumulatif
+      const CATALOGUE_ACCORDS = [
+        // Débutant (8)
+        { id: "acc_em", nom: "Mi mineur", symbole: "Em", niveau: "debutant", cordes: [0, 2, 2, 0, 0, 0], doigts: [0, 2, 3, 0, 0, 0] },
+        { id: "acc_e",  nom: "Mi majeur", symbole: "E",  niveau: "debutant", cordes: [0, 2, 2, 1, 0, 0], doigts: [0, 2, 3, 1, 0, 0] },
+        { id: "acc_am", nom: "La mineur", symbole: "Am", niveau: "debutant", cordes: [-1, 0, 2, 2, 1, 0], doigts: [0, 0, 2, 3, 1, 0] },
+        { id: "acc_a",  nom: "La majeur", symbole: "A",  niveau: "debutant", cordes: [-1, 0, 2, 2, 2, 0], doigts: [0, 0, 1, 2, 3, 0] },
+        { id: "acc_c",  nom: "Do majeur", symbole: "C",  niveau: "debutant", cordes: [-1, 3, 2, 0, 1, 0], doigts: [0, 3, 2, 0, 1, 0] },
+        { id: "acc_d",  nom: "Ré majeur", symbole: "D",  niveau: "debutant", cordes: [-1, -1, 0, 2, 3, 2], doigts: [0, 0, 0, 1, 3, 2] },
+        { id: "acc_dm", nom: "Ré mineur", symbole: "Dm", niveau: "debutant", cordes: [-1, -1, 0, 2, 3, 1], doigts: [0, 0, 0, 2, 3, 1] },
+        { id: "acc_g",  nom: "Sol majeur", symbole: "G", niveau: "debutant", cordes: [3, 2, 0, 0, 0, 3], doigts: [2, 1, 0, 0, 0, 3] },
+
+        // Intermédiaire (8)
+        { id: "acc_e7",     nom: "Mi septième",  symbole: "E7",    niveau: "intermediaire", cordes: [0, 2, 0, 1, 0, 0], doigts: [0, 2, 0, 1, 0, 0] },
+        { id: "acc_a7",     nom: "La septième",  symbole: "A7",    niveau: "intermediaire", cordes: [-1, 0, 2, 0, 2, 0], doigts: [0, 0, 1, 0, 2, 0] },
+        { id: "acc_d7",     nom: "Ré septième",  symbole: "D7",    niveau: "intermediaire", cordes: [-1, -1, 0, 2, 1, 2], doigts: [0, 0, 0, 2, 1, 3] },
+        { id: "acc_g7",     nom: "Sol septième", symbole: "G7",    niveau: "intermediaire", cordes: [3, 2, 0, 0, 0, 1], doigts: [3, 2, 0, 0, 0, 1] },
+        { id: "acc_am7",    nom: "La mineur 7",  symbole: "Am7",   niveau: "intermediaire", cordes: [-1, 0, 2, 0, 1, 0], doigts: [0, 0, 2, 0, 1, 0] },
+        { id: "acc_cmaj7",  nom: "Do majeur 7",  symbole: "Cmaj7", niveau: "intermediaire", cordes: [-1, 3, 2, 0, 0, 0], doigts: [0, 3, 2, 0, 0, 0] },
+        { id: "acc_cadd9",  nom: "Do add9",      symbole: "Cadd9", niveau: "intermediaire", cordes: [-1, 3, 2, 0, 3, 3], doigts: [0, 2, 1, 0, 3, 4] },
+        { id: "acc_f_simp", nom: "Fa simplifié", symbole: "F*",    niveau: "intermediaire", cordes: [-1, -1, 3, 2, 1, 1], doigts: [0, 0, 3, 2, 1, 1], barre: { frette: 1, deCorde: 4, aCorde: 5 } },
+
+        // Avancé / Barrés (3)
+        { id: "acc_f",  nom: "Fa barré",  symbole: "F",  niveau: "avance", cordes: [1, 3, 3, 2, 1, 1], doigts: [1, 3, 4, 2, 1, 1], barre: { frette: 1, deCorde: 0, aCorde: 5 } },
+        { id: "acc_bm", nom: "Si mineur", symbole: "Bm", niveau: "avance", cordes: [-1, 2, 4, 4, 3, 2], doigts: [0, 1, 3, 4, 2, 1], barre: { frette: 2, deCorde: 1, aCorde: 5 } },
+        { id: "acc_b7", nom: "Si 7",      symbole: "B7", niveau: "avance", cordes: [-1, 2, 1, 2, 0, 2], doigts: [0, 2, 1, 3, 0, 4] }
+      ];
+
+      const PARTITIONS_DEFAUT = [
+        {
+          id: "part_je_laime_a_mourir",
+          titre: "Je l'aime à mourir",
+          artiste: "Francis Cabrel",
+          niveau: "intermediaire",
+          bpm: 75,
+          signature: 4,
+          subdivision: 2,
+          capo: 5,
+          mesures: [
+            { accord: "C", temps: 2 },
+            { accord: "C", temps: 2 },
+            { accord: "C", temps: 4 },
+            { accord: "C", temps: 2 },
+            { accord: "Am", temps: 4 },
+            { accord: "Dm", temps: 4 },
+            { accord: "F*", temps: 2 },
+            { accord: "G", temps: 2 },
+            { accord: "C", temps: 2 },
+            { accord: "C", temps: 2 },
+            { accord: "Am", temps: 4 },
+            { accord: "E", temps: 2 },
+            { accord: "Am", temps: 2 },
+            { accord: "G", temps: 2 },
+            { accord: "C", temps: 2 },
+            { accord: "E", temps: 2 },
+            { accord: "Am", temps: 2 },
+            { accord: "C", temps: 2 }
+          ]
+        },
+        {
+          id: "part_deb_01",
+          titre: "Débutant — Ballade ouverte",
+          niveau: "debutant",
+          bpm: 76,
+          signature: 4,
+          subdivision: 1,
+          capo: 0,
+          mesures: ["Em", "C", "G", "D", "Em", "C", "G", "D"]
+        },
+        {
+          id: "part_ava_01",
+          titre: "Avancé — Suite avec barrés",
+          niveau: "avance",
+          bpm: 92,
+          signature: 4,
+          subdivision: 1,
+          capo: 0,
+          mesures: ["Am", "F", "C", "G", "Bm", "G", "D", "B7"]
+        }
+      ];
+
+      const DONNEES_DEFAUT = {
+        meta: {
+          version: "4.0.0",
+          mis_a_jour_le: new Date().toISOString()
+        },
+        profil: {
+          ecran_actif: "accueil",
+          niveau_joueur: "debutant",
+          gaucher: false,
+          mode_affichage: "doigts",
+          accordage_actif: "EADGBE",
+          diapason_hz: 440,
+          bpm_defaut: 80,
+          signature: 4,
+          volume_pct: 70,
+          accent_temps_1: true,
+          accord_actif_id: "acc_em",
+          partition_active_id: "part_je_laime_a_mourir",
+          vitesse_pupitre_pct: 100,
+          boucle_pupitre: true
+        },
+        catalogue: {
+          accords: CATALOGUE_ACCORDS,
+          partitions: PARTITIONS_DEFAUT
+        },
+        journal: {
+          temps_total_secondes: 900,
+          seances: [
+            {
+              id: "sea_init_01",
+              date: new Date().toISOString().slice(0, 10),
+              accord: "Em",
+              bpm: 80,
+              duree_secondes: 900,
+              notes_utilisateur: "Séance initiale : placement des doigts sur Em et Am."
+            }
+          ]
+        }
+      };
+
+      /* ===================================================================
+       * 2. État en mémoire et persistance locale
+       * =================================================================== */
+      let etat = chargerDonneesLocales();
+      let contexteAudio = null;
+
+      // État indépendant du métronome (setInterval)
+      let metronomeActif = false;
+      let minuteurMetronome = null;
+      let indexTempsMetronome = 0;
+      let historiqueTap = [];
+
+      // État indépendant du pupitre (setInterval)
+      let pupitreActif = false;
+      let minuteurPupitre = null;
+      let indexMesurePupitre = 0;
+      let indexTempsPupitre = 0;
+
+      function cloner(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function validerSchemaComplet(obj) {
+        if (!obj || typeof obj !== "object") return "Le fichier JSON est invalide.";
+        if (!obj.profil || typeof obj.profil !== "object") return "Section 'profil' manquante.";
+        if (!obj.catalogue || !Array.isArray(obj.catalogue.accords) || obj.catalogue.accords.length === 0) {
+          return "Section 'catalogue.accords' manquante ou vide.";
+        }
+        if (!obj.journal || !Array.isArray(obj.journal.seances)) {
+          return "Section 'journal.seances' manquante.";
+        }
+        return null;
+      }
+
+      function assurerCompatibilite(obj) {
+        if (!obj.meta) obj.meta = cloner(DONNEES_DEFAUT.meta);
+        if (!obj.profil) obj.profil = cloner(DONNEES_DEFAUT.profil);
+        if (!obj.profil.ecran_actif) obj.profil.ecran_actif = "accueil";
+        if (!obj.profil.niveau_joueur) obj.profil.niveau_joueur = "debutant";
+        if (!obj.profil.mode_affichage) obj.profil.mode_affichage = "doigts";
+        if (!obj.profil.vitesse_pupitre_pct) obj.profil.vitesse_pupitre_pct = 100;
+        if (typeof obj.profil.boucle_pupitre !== "boolean") obj.profil.boucle_pupitre = true;
+        if (!obj.catalogue) obj.catalogue = cloner(DONNEES_DEFAUT.catalogue);
+        if (!Array.isArray(obj.catalogue.partitions) || obj.catalogue.partitions.length === 0) {
+          obj.catalogue.partitions = cloner(PARTITIONS_DEFAUT);
+        }
+        if (!obj.profil.partition_active_id) {
+          obj.profil.partition_active_id = obj.catalogue.partitions[0].id;
+        }
+        return obj;
+      }
+
+      function chargerDonneesLocales() {
+        try {
+          const brut = localStorage.getItem(CLE_STOCKAGE);
+          if (!brut) return cloner(DONNEES_DEFAUT);
+          const parse = JSON.parse(brut);
+          if (validerSchemaComplet(parse)) return cloner(DONNEES_DEFAUT);
+          return assurerCompatibilite(parse);
+        } catch (err) {
+          return cloner(DONNEES_DEFAUT);
+        }
+      }
+
+      function sauvegarderDonneesLocales() {
+        try {
+          etat.meta.mis_a_jour_le = new Date().toISOString();
+          localStorage.setItem(CLE_STOCKAGE, JSON.stringify(etat));
+        } catch (err) {
+          afficherStatut("Impossible d'enregistrer dans le stockage local.", "erreur");
+        }
+      }
+
+      function afficherStatut(texte, type = "", idZone = "zone-statut") {
+        const el = document.getElementById(idZone);
+        if (!el) return;
+        el.textContent = texte;
+        el.className = "message-statut" + (type ? " " + type : "");
+      }
+
+      function obtenirAccordsDuNiveau() {
+        const rangMax = RANGS_NIVEAUX[etat.profil.niveau_joueur] || 1;
+        return etat.catalogue.accords.filter((acc) => (RANGS_NIVEAUX[acc.niveau] || 1) <= rangMax);
+      }
+
+      function obtenirAccordParSymbole(symbole) {
+        return etat.catalogue.accords.find((a) => a.symbole === symbole) || null;
+      }
+
+      function obtenirAccordActif() {
+        const liste = obtenirAccordsDuNiveau();
+        const trouve = etat.catalogue.accords.find((a) => a.id === etat.profil.accord_actif_id);
+        return trouve || liste[0] || etat.catalogue.accords[0];
+      }
+
+      function obtenirPartitionActive() {
+        return etat.catalogue.partitions.find((p) => p.id === etat.profil.partition_active_id)
+          || etat.catalogue.partitions[0];
+      }
+
+      /* ===================================================================
+       * 3. Moteur Audio Web API (protégé par try/catch pour ne jamais bloquer)
+       * =================================================================== */
+      function obtenirContexteAudio() {
+        try {
+          if (!contexteAudio) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            contexteAudio = new AudioCtx();
+          }
+          if (contexteAudio.state === "suspended") {
+            contexteAudio.resume().catch(() => {});
+          }
+          return contexteAudio;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function frequenceDepuisMidi(midi) {
+        return (etat.profil.diapason_hz || 440) * Math.pow(2, (midi - 69) / 12);
+      }
+
+      function jouerNoteMidi(midi, decalage = 0, duree = 1.1) {
+        try {
+          const ctx = obtenirContexteAudio();
+          if (!ctx) return;
+          const debut = ctx.currentTime + decalage;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(frequenceDepuisMidi(midi), debut);
+
+          const vol = Math.max(0.02, (etat.profil.volume_pct / 100) * 0.25);
+          gain.gain.setValueAtTime(0.0001, debut);
+          gain.gain.exponentialRampToValueAtTime(vol, debut + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, debut + duree);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(debut);
+          osc.stop(debut + duree + 0.06);
+        } catch (err) {
+          // Audio ignoré silencieusement si bloqué
+        }
+      }
+
+      function jouerAccord(accord) {
+        if (!accord || !Array.isArray(accord.cordes)) return;
+        let rang = 0;
+        accord.cordes.forEach((numCase, indexCorde) => {
+          if (numCase >= 0) {
+            jouerNoteMidi(MIDI_CORDES_VIDE[indexCorde] + numCase, rang * 0.055, 1.25);
+            rang++;
+          }
+        });
+      }
+
+      function jouerClicAudio(estAccent = false) {
+        try {
+          const ctx = obtenirContexteAudio();
+          if (!ctx) return;
+          const maintenant = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const vol = Math.max(0.002, etat.profil.volume_pct / 100);
+
+          const freq = estAccent ? 1200 : 880;
+          const amp = estAccent ? vol * 0.55 : vol * 0.35;
+
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, maintenant);
+          gain.gain.setValueAtTime(amp, maintenant);
+          gain.gain.exponentialRampToValueAtTime(0.0001, maintenant + 0.05);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(maintenant);
+          osc.stop(maintenant + 0.06);
+        } catch (err) {
+          // Audio ignoré silencieusement si bloqué : le défilement visuel continue
+        }
+      }
+
+      /* ===================================================================
+       * 4. Rendu SVG : Diagramme vertical et Manche horizontal 12 cases
+       * =================================================================== */
+      function creerElSvg(tag, attributs = {}) {
+        const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        Object.entries(attributs).forEach(([cle, val]) => el.setAttribute(cle, String(val)));
+        return el;
+      }
+
+      function genererDiagrammeVerticalSvg(accord, largeur = 160, hauteur = 190) {
+        if (!accord) return "";
+        const nbCases = 4;
+        const casesJouees = accord.cordes.filter((c) => c > 0);
+        const minCase = casesJouees.length ? Math.min(...casesJouees) : 1;
+        const maxCase = casesJouees.length ? Math.max(...casesJouees) : 1;
+        const caseDepart = maxCase > 4 ? minCase : 1;
+
+        const mG = 28;
+        const mD = 20;
+        const mH = 34;
+        const mB = 26;
+        const lUtile = largeur - mG - mD;
+        const hUtile = hauteur - mH - mB;
+        const pasCorde = lUtile / 5;
+        const pasFrette = hUtile / nbCases;
+
+        let elements = "";
+
+        if (caseDepart === 1) {
+          elements += `<rect x="${mG - 2}" y="${mH - 4}" width="${lUtile + 4}" height="6" rx="2" fill="#f8fafc"/>`;
+        } else {
+          elements += `<text x="${mG - 8}" y="${mH + pasFrette * 0.65}" fill="#fbbf24" font-size="11" font-weight="800" text-anchor="end">${caseDepart}fr</text>`;
+        }
+
+        for (let f = 0; f <= nbCases; f++) {
+          const y = mH + f * pasFrette;
+          elements += `<line x1="${mG}" y1="${y}" x2="${mG + lUtile}" y2="${y}" stroke="#64748b" stroke-width="${f === 0 ? 2 : 1.3}"/>`;
+        }
+
+        for (let i = 0; i < 6; i++) {
+          const x = mG + i * pasCorde;
+          elements += `<line x1="${x}" y1="${mH}" x2="${x}" y2="${mH + hUtile}" stroke="${i < 3 ? "#e5c07b" : "#cbd5e1"}" stroke-width="${1.8 - i * 0.16}"/>`;
+          elements += `<text x="${x}" y="${hauteur - 7}" fill="#94a3b8" font-size="10" font-weight="700" text-anchor="middle">${NOMS_CORDES[i]}</text>`;
+
+          const c = accord.cordes[i];
+          if (c === -1) {
+            elements += `<text x="${x}" y="${mH - 12}" fill="#ef4444" font-size="12" font-weight="800" text-anchor="middle">×</text>`;
+          } else if (c === 0) {
+            elements += `<circle cx="${x}" cy="${mH - 15}" r="4.5" fill="none" stroke="#22c55e" stroke-width="2"/>`;
+          }
+        }
+
+        if (accord.barre) {
+          const relFrette = accord.barre.frette - caseDepart + 1;
+          if (relFrette >= 1 && relFrette <= nbCases) {
+            const x1 = mG + accord.barre.deCorde * pasCorde;
+            const x2 = mG + accord.barre.aCorde * pasCorde;
+            const y = mH + (relFrette - 0.5) * pasFrette;
+            elements += `<rect x="${x1 - 8}" y="${y - 8}" width="${(x2 - x1) + 16}" height="16" rx="8" fill="${COULEURS_DOIGTS[1]}" opacity="0.92" stroke="#ffffff" stroke-width="1.5"/>`;
+          }
+        }
+
+        for (let i = 0; i < 6; i++) {
+          const c = accord.cordes[i];
+          if (c <= 0) continue;
+          const relFrette = c - caseDepart + 1;
+          if (relFrette < 1 || relFrette > nbCases) continue;
+          const x = mG + i * pasCorde;
+          const y = mH + (relFrette - 0.5) * pasFrette;
+          const d = accord.doigts ? accord.doigts[i] : 0;
+          const couleur = COULEURS_DOIGTS[d] || "#f59e0b";
+          elements += `<circle cx="${x}" cy="${y}" r="9.5" fill="${couleur}" stroke="#ffffff" stroke-width="1.5"/>`;
+          elements += `<text x="${x}" y="${y + 3.5}" fill="#ffffff" font-size="10.5" font-weight="800" text-anchor="middle">${d || "•"}</text>`;
+        }
+
+        return `<svg viewBox="0 0 ${largeur} ${hauteur}" width="${largeur}" height="${hauteur}" style="display:block; max-width:100%; height:auto;">${elements}</svg>`;
+      }
+
+      function dessinerManche() {
+        const svg = document.getElementById("manche-svg");
+        if (!svg) return;
+        svg.innerHTML = "";
+
+        const accord = obtenirAccordActif();
+        const nbCases = 12;
+        const gaucher = Boolean(etat.profil.gaucher);
+        const mode = etat.profil.mode_affichage || "doigts";
+
+        const margeG = 62;
+        const margeD = 62;
+        const margeH = 38;
+        const hauteur = 172;
+        const largeurUtile = 980 - margeG - margeD;
+        const largeurCase = largeurUtile / nbCases;
+        const espacementCordes = hauteur / 5;
+
+        svg.appendChild(creerElSvg("rect", {
+          x: margeG,
+          y: margeH,
+          width: largeurUtile,
+          height: hauteur,
+          rx: 6,
+          fill: "#3b2314",
+          stroke: "#6b4423",
+          "stroke-width": 2
+        }));
+
+        const xSillet = gaucher ? margeG + largeurUtile : margeG;
+        svg.appendChild(creerElSvg("rect", {
+          x: xSillet - 4,
+          y: margeH - 2,
+          width: 8,
+          height: hauteur + 4,
+          rx: 2,
+          fill: "#f8fafc"
+        }));
+
+        for (let c = 1; c <= nbCases; c++) {
+          const xFrette = gaucher
+            ? margeG + largeurUtile - c * largeurCase
+            : margeG + c * largeurCase;
+
+          svg.appendChild(creerElSvg("line", {
+            x1: xFrette,
+            y1: margeH,
+            x2: xFrette,
+            y2: margeH + hauteur,
+            stroke: "#cbd5e1",
+            "stroke-width": 2
+          }));
+
+          const xCentre = gaucher ? xFrette + largeurCase / 2 : xFrette - largeurCase / 2;
+
+          if (REPERES_CASES.includes(c)) {
+            if (c === 12) {
+              [0.32, 0.68].forEach((ratio) => {
+                svg.appendChild(creerElSvg("circle", {
+                  cx: xCentre,
+                  cy: margeH + hauteur * ratio,
+                  r: 7,
+                  fill: "#e2e8f0",
+                  opacity: "0.7"
+                }));
+              });
+            } else {
+              svg.appendChild(creerElSvg("circle", {
+                cx: xCentre,
+                cy: margeH + hauteur / 2,
+                r: 7,
+                fill: "#e2e8f0",
+                opacity: "0.7"
+              }));
+            }
+          }
+
+          const numTxt = creerElSvg("text", {
+            x: xCentre,
+            y: margeH + hauteur + 28,
+            fill: "#94a3b8",
+            "font-size": 13,
+            "font-weight": "700",
+            "text-anchor": "middle"
+          });
+          numTxt.textContent = String(c);
+          svg.appendChild(numTxt);
+        }
+
+        for (let i = 0; i < 6; i++) {
+          const yCorde = margeH + (5 - i) * espacementCordes;
+          const epaisseur = 1.4 + (5 - i) * 0.45;
+          svg.appendChild(creerElSvg("line", {
+            x1: margeG,
+            y1: yCorde,
+            x2: margeG + largeurUtile,
+            y2: yCorde,
+            stroke: i < 3 ? "#e5c07b" : "#e2e8f0",
+            "stroke-width": epaisseur
+          }));
+
+          const xNom = gaucher ? margeG + largeurUtile + 34 : margeG - 34;
+          const nomTxt = creerElSvg("text", {
+            x: xNom,
+            y: yCorde + 5,
+            fill: "#cbd5e1",
+            "font-size": 14,
+            "font-weight": "700",
+            "text-anchor": "middle"
+          });
+          nomTxt.textContent = NOMS_CORDES[i];
+          svg.appendChild(nomTxt);
+
+          const valAccord = accord ? accord.cordes[i] : -1;
+          const xEtat = gaucher ? margeG + largeurUtile + 14 : margeG - 14;
+          if (valAccord === -1) {
+            const tx = creerElSvg("text", {
+              x: xEtat,
+              y: yCorde + 5,
+              fill: "#ef4444",
+              "font-size": 14,
+              "font-weight": "800",
+              "text-anchor": "middle"
+            });
+            tx.textContent = "×";
+            svg.appendChild(tx);
+          } else if (valAccord === 0) {
+            svg.appendChild(creerElSvg("circle", {
+              cx: xEtat,
+              cy: yCorde,
+              r: 5,
+              fill: "none",
+              stroke: "#22c55e",
+              "stroke-width": 2.2
+            }));
+          }
+        }
+
+        if (accord && accord.barre) {
+          const { frette, deCorde, aCorde } = accord.barre;
+          const xBarre = gaucher
+            ? margeG + largeurUtile - (frette - 0.5) * largeurCase
+            : margeG + (frette - 0.5) * largeurCase;
+          const yHaut = margeH + (5 - aCorde) * espacementCordes;
+          const yBas = margeH + (5 - deCorde) * espacementCordes;
+          svg.appendChild(creerElSvg("rect", {
+            x: xBarre - 11,
+            y: yHaut - 11,
+            width: 22,
+            height: (yBas - yHaut) + 22,
+            rx: 11,
+            fill: COULEURS_DOIGTS[1],
+            opacity: "0.85",
+            stroke: "#ffffff",
+            "stroke-width": 2
+          }));
+        }
+
+        for (let i = 0; i < 6; i++) {
+          const yCorde = margeH + (5 - i) * espacementCordes;
+          const caseAccord = accord ? accord.cordes[i] : -1;
+          const doigt = accord && accord.doigts ? accord.doigts[i] : 0;
+
+          for (let c = 1; c <= nbCases; c++) {
+            const xCentre = gaucher
+              ? margeG + largeurUtile - (c - 0.5) * largeurCase
+              : margeG + (c - 0.5) * largeurCase;
+            const midi = MIDI_CORDES_VIDE[i] + c;
+            const nomNote = NOTES_CHROMATIQUES[midi % 12];
+
+            if (caseAccord === c) {
+              const couleur = COULEURS_DOIGTS[doigt] || "#f59e0b";
+              const r = mode === "les_deux" ? 15 : 13;
+              svg.appendChild(creerElSvg("circle", {
+                cx: xCentre,
+                cy: yCorde,
+                r,
+                fill: couleur,
+                stroke: "#f8fafc",
+                "stroke-width": 2
+              }));
+
+              const texte = creerElSvg("text", {
+                x: xCentre,
+                y: yCorde + 4,
+                fill: "#ffffff",
+                "font-size": mode === "les_deux" ? 9.5 : 12,
+                "font-weight": "800",
+                "text-anchor": "middle"
+              });
+              if (mode === "doigts") texte.textContent = doigt > 0 ? String(doigt) : "•";
+              else if (mode === "notes") texte.textContent = nomNote;
+              else texte.textContent = (doigt > 0 ? doigt + ":" : "") + nomNote;
+              svg.appendChild(texte);
+            }
+
+            const zone = creerElSvg("rect", {
+              x: xCentre - largeurCase / 2,
+              y: yCorde - espacementCordes / 2,
+              width: largeurCase,
+              height: espacementCordes,
+              fill: "transparent",
+              style: "cursor:pointer;"
+            });
+            zone.addEventListener("click", () => {
+              jouerNoteMidi(midi, 0, 1.0);
+              const badge = document.getElementById("info-note-cliquee");
+              if (badge) {
+                badge.textContent = `Note jouée : ${nomNote} — Corde ${NUMEROS_CORDES[i]} (${NOMS_CORDES[i]}), case ${c}`;
+              }
+            });
+            svg.appendChild(zone);
+          }
+        }
+      }
+
+      function resumePlacementCourt(accord) {
+        if (!accord) return "";
+        const morceaux = [];
+        for (let i = 0; i < 6; i++) {
+          const c = accord.cordes[i];
+          const d = accord.doigts ? accord.doigts[i] : 0;
+          if (c > 0 && d > 0) morceaux.push(`C${NUMEROS_CORDES[i]}k${c}(${d})`);
+        }
+        return morceaux.length ? morceaux.join(" · ") : "Toutes cordes à vide";
+      }
+
+      function rendreDetailsAccord(accord) {
+        if (!accord) return;
+        const info = document.getElementById("info-accord-actif");
+        if (info) info.textContent = `Accord sélectionné : ${accord.nom} (${accord.symbole})`;
+
+        document.getElementById("titre-diagramme-vertical").textContent =
+          `${accord.symbole} — ${accord.nom}`;
+        document.getElementById("conteneur-diagramme-vertical").innerHTML =
+          genererDiagrammeVerticalSvg(accord, 176, 204);
+
+        const ul = document.getElementById("liste-placements-doigts");
+        ul.innerHTML = "";
+        for (let i = 0; i < 6; i++) {
+          const c = accord.cordes[i];
+          const d = accord.doigts ? accord.doigts[i] : 0;
+          const li = document.createElement("li");
+          const labelCorde = `<strong>Corde ${NUMEROS_CORDES[i]} (${NOMS_CORDES[i]})</strong>`;
+          if (c === -1) {
+            li.innerHTML = `${labelCorde} : <span style="color:#fca5a5;">étouffée (ne pas jouer ×)</span>`;
+          } else if (c === 0) {
+            li.innerHTML = `${labelCorde} : <span style="color:#86efac;">à vide (jouer librement o)</span>`;
+          } else {
+            const nomDoigt = NOMS_DOIGTS[d] || "Doigt";
+            const couleur = COULEURS_DOIGTS[d] || "#f59e0b";
+            li.innerHTML = `${labelCorde} : case <strong>${c}</strong> — <span style="color:${couleur}; font-weight:700;">${d} (${nomDoigt})</span>`;
+          }
+          ul.appendChild(li);
+        }
+      }
+
+      function dessinerBoutonsAccords() {
+        const conteneur = document.getElementById("liste-accords");
+        conteneur.innerHTML = "";
+        const liste = obtenirAccordsDuNiveau();
+        const accordActif = obtenirAccordActif();
+
+        document.querySelectorAll(".btn-niveau").forEach((btn) => {
+          btn.classList.toggle("principal", btn.dataset.niveau === etat.profil.niveau_joueur);
+        });
+
+        document.getElementById("compteur-accords").textContent = `${liste.length} accord(s)`;
+        document.getElementById("badge-niveau").textContent =
+          `Niveau : ${LIBELLES_NIVEAUX[etat.profil.niveau_joueur] || "Débutant"}`;
+        document.getElementById("resume-accueil").textContent =
+          `${liste.length} accords accessibles · ${etat.catalogue.partitions.length} partitions`;
+
+        liste.forEach((acc) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = acc.symbole;
+          btn.title = acc.nom;
+          if (accordActif && acc.id === accordActif.id) btn.classList.add("principal");
+          btn.addEventListener("click", () => {
+            etat.profil.accord_actif_id = acc.id;
+            sauvegarderDonneesLocales();
+            dessinerBoutonsAccords();
+            rendreDetailsAccord(acc);
+            dessinerManche();
+            jouerAccord(acc);
+          });
+          conteneur.appendChild(btn);
+        });
+      }
+
+      /* ===================================================================
+       * 5. Pupitre / Partitions défilantes (moteur setInterval ultra-fiable)
+       * =================================================================== */
+      function rendreSelectPartitions() {
+        const select = document.getElementById("select-partition");
+        select.innerHTML = "";
+        etat.catalogue.partitions.forEach((p) => {
+          const opt = document.createElement("option");
+          opt.value = p.id;
+          const infoArtiste = p.artiste ? ` — ${p.artiste}` : "";
+          opt.textContent = `${p.titre}${infoArtiste} (${p.bpm} BPM)`;
+          if (p.id === etat.profil.partition_active_id) opt.selected = true;
+          select.appendChild(opt);
+        });
+      }
+
+      function extraireSymboleMesure(mesure) {
+        if (typeof mesure === "string") return mesure;
+        if (mesure && typeof mesure === "object" && mesure.accord) return String(mesure.accord);
+        return "Em";
+      }
+
+      function dessinerPastillesPupitre(signature, tempsActif = -1) {
+        const conteneur = document.getElementById("pupitre-barre-temps");
+        conteneur.innerHTML = "";
+        for (let i = 0; i < signature; i++) {
+          const p = document.createElement("div");
+          p.className = "pastille-temps" + (i === 0 ? " accent" : "") + (i === tempsActif ? " allumee" : "");
+          p.textContent = String(i + 1);
+          conteneur.appendChild(p);
+        }
+      }
+
+      function calculerBpmEffectifPupitre() {
+        const part = obtenirPartitionActive();
+        const vitesse = etat.profil.vitesse_pupitre_pct || 100;
+        return Math.max(30, Math.round((part ? part.bpm : 80) * (vitesse / 100)));
+      }
+
+      function rendreAffichagePupitre() {
+        const part = obtenirPartitionActive();
+        if (!part || !part.mesures.length) return;
+
+        const vitesse = etat.profil.vitesse_pupitre_pct || 100;
+        const bpmEffectif = calculerBpmEffectifPupitre();
+        document.getElementById("valeur-vitesse-pupitre").textContent = `${vitesse} %`;
+        document.getElementById("info-bpm-effectif").textContent = `Tempo effectif : ${bpmEffectif} BPM · Subdiv. ${part.subdivision || 1}`;
+        document.getElementById("case-pupitre-boucle").checked = Boolean(etat.profil.boucle_pupitre);
+
+        const badgeCapo = document.getElementById("badge-capo-pupitre");
+        if (badgeCapo) {
+          const capoVal = Number(part.capo) || 0;
+          if (capoVal > 0) {
+            badgeCapo.textContent = `Capo case ${capoVal}`;
+            badgeCapo.classList.remove("cache");
+          } else {
+            badgeCapo.classList.add("cache");
+          }
+        }
+        const symCourant = extraireSymboleMesure(part.mesures[indexMesurePupitre % part.mesures.length]);
+        const symSuivant = extraireSymboleMesure(part.mesures[(indexMesurePupitre + 1) % part.mesures.length]);
+        const accCourant = obtenirAccordParSymbole(symCourant);
+
+        document.getElementById("pupitre-accord-courant").textContent = symCourant;
+        document.getElementById("pupitre-rappel-courant").textContent =
+          accCourant ? resumePlacementCourt(accCourant) : "Position non répertoriée";
+        document.getElementById("pupitre-diagramme-courant").innerHTML =
+          accCourant ? genererDiagrammeVerticalSvg(accCourant, 152, 178) : "";
+
+        // Accord suivant : nom uniquement (sans aucun schéma des doigts)
+        document.getElementById("pupitre-accord-suivant").textContent = symSuivant;
+
+        dessinerPastillesPupitre(part.signature || 4, pupitreActif ? indexTempsPupitre : -1);
+
+        const timeline = document.getElementById("pupitre-timeline");
+        timeline.innerHTML = "";
+        part.mesures.forEach((mesure, idx) => {
+          const sym = extraireSymboleMesure(mesure);
+          const cell = document.createElement("div");
+          cell.className = "cellule-mesure" + (idx === indexMesurePupitre ? " en-cours" : "");
+          cell.innerHTML = `<span class="num">Mesure ${idx + 1}</span><span class="acc">${sym}</span>`;
+          cell.addEventListener("click", () => {
+            indexMesurePupitre = idx;
+            indexTempsPupitre = 0;
+            rendreAffichagePupitre();
+          });
+          timeline.appendChild(cell);
+        });
+      }
+
+      function executerTickPupitre() {
+        const part = obtenirPartitionActive();
+        if (!part || !part.mesures.length) {
+          arreterPupitre();
+          return;
+        }
+        const signature = part.signature || 4;
+        const estTemps1 = indexTempsPupitre === 0;
+
+        // Mise à jour visuelle systématique (ne dépend jamais de l'audio)
+        rendreAffichagePupitre();
+        // Audio protégé par try/catch
+        jouerClicAudio(estTemps1);
+
+        // Préparation du tick suivant
+        indexTempsPupitre++;
+        if (indexTempsPupitre >= signature) {
+          indexTempsPupitre = 0;
+          indexMesurePupitre++;
+          if (indexMesurePupitre >= part.mesures.length) {
+            if (etat.profil.boucle_pupitre) {
+              indexMesurePupitre = 0;
+            } else {
+              arreterPupitre();
+              afficherStatut("Fin de la partition atteinte.", "succes", "statut-pupitre");
+            }
+          }
+        }
+      }
+
+      function arreterPupitre() {
+        if (minuteurPupitre) {
+          clearInterval(minuteurPupitre);
+          minuteurPupitre = null;
+        }
+        pupitreActif = false;
+        const btn = document.getElementById("btn-pupitre-lire");
+        btn.textContent = "Démarrer";
+        btn.classList.remove("actif");
+        btn.classList.add("principal");
+        rendreAffichagePupitre();
+      }
+
+      function demarrerIntervallePupitre() {
+        if (minuteurPupitre) clearInterval(minuteurPupitre);
+        const intervalleMs = Math.max(250, Math.round(60000 / calculerBpmEffectifPupitre()));
+        minuteurPupitre = setInterval(executerTickPupitre, intervalleMs);
+      }
+
+      function basculerPupitre() {
+        if (pupitreActif) {
+          arreterPupitre();
+          afficherStatut("Lecture en pause.", "", "statut-pupitre");
+          return;
+        }
+        arreterMetronome();
+        pupitreActif = true;
+        indexTempsPupitre = 0;
+        const btn = document.getElementById("btn-pupitre-lire");
+        btn.textContent = "Arrêter";
+        btn.classList.remove("principal");
+        btn.classList.add("actif");
+        afficherStatut("Lecture en cours… les accords avancent automatiquement.", "succes", "statut-pupitre");
+
+        // Premier tick immédiat puis cadence régulière via setInterval
+        executerTickPupitre();
+        if (pupitreActif) demarrerIntervallePupitre();
+      }
+
+      /* ===================================================================
+       * 6. Métronome (moteur setInterval ultra-fiable)
+       * =================================================================== */
+      function dessinerPastillesMetronome(tempsActif = -1) {
+        const conteneur = document.getElementById("metronome-barre-temps");
+        conteneur.innerHTML = "";
+        for (let i = 0; i < etat.profil.signature; i++) {
+          const p = document.createElement("div");
+          p.className = "pastille-temps" + (i === 0 ? " accent" : "") + (i === tempsActif ? " allumee" : "");
+          p.textContent = String(i + 1);
+          conteneur.appendChild(p);
+        }
+      }
+
+      function executerTickMetronome() {
+        const nbTemps = etat.profil.signature || 4;
+        const estAccent = indexTempsMetronome === 0 && Boolean(etat.profil.accent_temps_1);
+        dessinerPastillesMetronome(indexTempsMetronome);
+        jouerClicAudio(estAccent);
+        indexTempsMetronome = (indexTempsMetronome + 1) % nbTemps;
+      }
+
+      function arreterMetronome() {
+        if (minuteurMetronome) {
+          clearInterval(minuteurMetronome);
+          minuteurMetronome = null;
+        }
+        metronomeActif = false;
+        const btn = document.getElementById("btn-metronome-toggle");
+        btn.textContent = "Démarrer";
+        btn.classList.remove("actif");
+        btn.classList.add("principal");
+        dessinerPastillesMetronome(-1);
+      }
+
+      function demarrerIntervalleMetronome() {
+        if (minuteurMetronome) clearInterval(minuteurMetronome);
+        const intervalleMs = Math.max(250, Math.round(60000 / (etat.profil.bpm_defaut || 80)));
+        minuteurMetronome = setInterval(executerTickMetronome, intervalleMs);
+      }
+
+      function basculerMetronome() {
+        if (metronomeActif) {
+          arreterMetronome();
+          return;
+        }
+        arreterPupitre();
+        metronomeActif = true;
+        indexTempsMetronome = 0;
+        const btn = document.getElementById("btn-metronome-toggle");
+        btn.textContent = "Arrêter";
+        btn.classList.remove("principal");
+        btn.classList.add("actif");
+        executerTickMetronome();
+        demarrerIntervalleMetronome();
+      }
+
+      function appliquerBpm(bpm) {
+        etat.profil.bpm_defaut = Math.min(220, Math.max(35, Number(bpm) || 80));
+        document.getElementById("curseur-bpm").value = String(etat.profil.bpm_defaut);
+        document.getElementById("valeur-bpm").textContent = String(etat.profil.bpm_defaut);
+        sauvegarderDonneesLocales();
+        if (metronomeActif) demarrerIntervalleMetronome();
+      }
+
+      /* ===================================================================
+       * 7. Journal & Import / Export JSON
+       * =================================================================== */
+      function rendreJournal() {
+        const corps = document.getElementById("corps-journal");
+        corps.innerHTML = "";
+        etat.journal.seances.slice().reverse().forEach((s) => {
+          const tr = document.createElement("tr");
+          const tdDate = document.createElement("td");
+          const tdAccord = document.createElement("td");
+          const tdBpm = document.createElement("td");
+          const tdDuree = document.createElement("td");
+          const tdNote = document.createElement("td");
+
+          tdDate.textContent = s.date || "-";
+          tdAccord.textContent = s.accord || "-";
+          tdBpm.textContent = s.bpm ? String(s.bpm) : "-";
+          tdDuree.textContent = `${Math.round((s.duree_secondes || 0) / 60)} min`;
+          tdNote.textContent = s.notes_utilisateur || "";
+
+          tr.append(tdDate, tdAccord, tdBpm, tdDuree, tdNote);
+          corps.appendChild(tr);
+        });
+
+        const totalMin = Math.round((etat.journal.temps_total_secondes || 0) / 60);
+        document.getElementById("badge-temps-total").textContent = `Pratique : ${totalMin} min`;
+      }
+
+      function exporterJson() {
+        const contenu = JSON.stringify(etat, null, 2);
+        const blob = new Blob([contenu], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `atelier_guitare_${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        afficherStatut("Export JSON effectué avec succès.", "succes");
+      }
+
+      function importerJsonComplet(fichier) {
+        if (!fichier) return;
+        const lecteur = new FileReader();
+        lecteur.onload = () => {
+          try {
+            const parse = JSON.parse(String(lecteur.result || ""));
+            const erreur = validerSchemaComplet(parse);
+            if (erreur) {
+              afficherStatut(`Import refusé : ${erreur}`, "erreur");
+              return;
+            }
+            etat = assurerCompatibilite(parse);
+            sauvegarderDonneesLocales();
+            synchroniserInterface();
+            afficherStatut("Import JSON réussi !", "succes");
+          } catch (err) {
+            afficherStatut("Import refusé : le fichier n'est pas un JSON valide.", "erreur");
+          }
+        };
+        lecteur.readAsText(fichier, "UTF-8");
+      }
+
+      function importerPartitionsJson(fichier) {
+        if (!fichier) return;
+        const lecteur = new FileReader();
+        lecteur.onload = () => {
+          importerTexteJsonPartitions(String(lecteur.result || ""));
+        };
+        lecteur.readAsText(fichier, "UTF-8");
+      }
+
+      function nettoyerJsonMarkdown(texteBrut) {
+        let propre = String(texteBrut || "").trim();
+        // Retire les balises markdown ```json ... ``` ou ``` ... ```
+        propre = propre.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+        return propre;
+      }
+
+      function importerTexteJsonPartitions(texteBrut) {
+        const texteNettoye = nettoyerJsonMarkdown(texteBrut);
+        if (!texteNettoye) {
+          afficherStatut("La zone JSON est vide. Collez le JSON généré par Gemini.", "erreur", "statut-pupitre");
+          return false;
+        }
+        try {
+          const parse = JSON.parse(texteNettoye);
+          const liste = Array.isArray(parse) ? parse : [parse];
+          let ajoutees = 0;
+          let dernierePartitionId = null;
+
+          liste.forEach((p, idx) => {
+            if (p && p.titre && Array.isArray(p.mesures) && p.mesures.length > 0) {
+              const idUnique = (p.id && !etat.catalogue.partitions.some((ex) => ex.id === p.id))
+                ? String(p.id)
+                : `part_gem_${Date.now()}_${idx}`;
+              const mesuresPropres = p.mesures
+                .map((m) => extraireSymboleMesure(m).trim())
+                .filter(Boolean);
+
+              if (mesuresPropres.length === 0) return;
+
+              etat.catalogue.partitions.push({
+                id: idUnique,
+                titre: String(p.titre).trim(),
+                artiste: p.artiste ? String(p.artiste).trim() : "",
+                niveau: RANGS_NIVEAUX[p.niveau] ? p.niveau : "debutant",
+                bpm: Math.min(220, Math.max(35, Number(p.bpm) || 80)),
+                signature: Number(p.signature) || 4,
+                subdivision: [1, 2, 3, 4].includes(Number(p.subdivision)) ? Number(p.subdivision) : 1,
+                capo: Math.max(0, Number(p.capo) || 0),
+                mesures: mesuresPropres
+              });
+              dernierePartitionId = idUnique;
+              ajoutees++;
+            }
+          });
+
+          if (ajoutees === 0) {
+            afficherStatut("Aucune partition valide trouvée (vérifiez les champs 'titre' et 'mesures').", "erreur", "statut-pupitre");
+            return false;
+          }
+
+          if (dernierePartitionId) {
+            etat.profil.partition_active_id = dernierePartitionId;
+            indexMesurePupitre = 0;
+            indexTempsPupitre = 0;
+          }
+
+          sauvegarderDonneesLocales();
+          rendreSelectPartitions();
+          dessinerBoutonsAccords();
+          rendreAffichagePupitre();
+          afficherStatut(`${ajoutees} partition(s) ajoutée(s) et sélectionnée(s) dans le pupitre !`, "succes", "statut-pupitre");
+          return true;
+        } catch (err) {
+          afficherStatut("JSON invalide : vérifiez la syntaxe ou copiez uniquement le bloc généré par Gemini.", "erreur", "statut-pupitre");
+          return false;
+        }
+      }
+
+      /* ===================================================================
+       * 8. Navigation isolée entre les écrans
+       * =================================================================== */
+      const ECRANS_MAP = {
+        accueil: "ecran-accueil",
+        accords: "ecran-accords",
+        pupitre: "ecran-pupitre",
+        metronome: "ecran-metronome",
+        journal: "ecran-journal"
+      };
+
+      function afficherEcran(nomEcran) {
+        const cible = ECRANS_MAP[nomEcran] ? nomEcran : "accueil";
+        etat.profil.ecran_actif = cible;
+
+        // Arrêter métronome/pupitre quand on revient à l'accueil
+        if (cible === "accueil") {
+          arreterMetronome();
+          arreterPupitre();
+        }
+
+        // Isolation stricte : l'en-tête principal est masqué hors de l'écran 'accueil'
+        const entete = document.getElementById("entete-principal");
+        entete.classList.toggle("cache", cible !== "accueil");
+
+        Object.entries(ECRANS_MAP).forEach(([cle, idSection]) => {
+          const el = document.getElementById(idSection);
+          if (el) el.classList.toggle("cache", cle !== cible);
+        });
+
+        if (cible === "accords") {
+          dessinerBoutonsAccords();
+          rendreDetailsAccord(obtenirAccordActif());
+          dessinerManche();
+        } else if (cible === "pupitre") {
+          rendreSelectPartitions();
+          rendreAffichagePupitre();
+        } else if (cible === "metronome") {
+          dessinerPastillesMetronome(-1);
+        } else if (cible === "journal") {
+          rendreJournal();
+        }
+
+        window.scrollTo(0, 0);
+      }
+
+      function libelleModeAffichage() {
+        if (etat.profil.mode_affichage === "notes") return "Affichage : Notes";
+        if (etat.profil.mode_affichage === "les_deux") return "Affichage : Doigts + Notes";
+        return "Affichage : Doigts (1-4)";
+      }
+
+      function synchroniserInterface() {
+        document.getElementById("curseur-bpm").value = String(etat.profil.bpm_defaut);
+        document.getElementById("valeur-bpm").textContent = String(etat.profil.bpm_defaut);
+        document.getElementById("select-signature").value = String(etat.profil.signature);
+        document.getElementById("curseur-volume").value = String(etat.profil.volume_pct);
+        document.getElementById("valeur-volume").textContent = `${etat.profil.volume_pct} %`;
+        document.getElementById("case-accent").checked = Boolean(etat.profil.accent_temps_1);
+        document.getElementById("btn-orientation").textContent = `Mode : ${etat.profil.gaucher ? "Gaucher" : "Droitier"}`;
+        document.getElementById("btn-mode-affichage").textContent = libelleModeAffichage();
+        document.getElementById("badge-accordage").textContent = `Accordage : ${etat.profil.accordage_actif || "EADGBE"}`;
+        document.getElementById("curseur-vitesse-pupitre").value = String(etat.profil.vitesse_pupitre_pct || 100);
+        document.getElementById("case-pupitre-boucle").checked = Boolean(etat.profil.boucle_pupitre);
+
+        dessinerPastillesMetronome(-1);
+        dessinerBoutonsAccords();
+        rendreDetailsAccord(obtenirAccordActif());
+        dessinerManche();
+        rendreSelectPartitions();
+        rendreAffichagePupitre();
+        rendreJournal();
+        afficherEcran(etat.profil.ecran_actif || "accueil");
+      }
+
+      /* ===================================================================
+       * 9. Écouteurs d'événements
+       * =================================================================== */
+      document.querySelectorAll("[data-ecran]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          afficherEcran(btn.dataset.ecran);
+          sauvegarderDonneesLocales();
+        });
+      });
+
+      document.querySelectorAll(".btn-niveau").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          etat.profil.niveau_joueur = btn.dataset.niveau;
+          const dispo = obtenirAccordsDuNiveau();
+          if (!dispo.some((a) => a.id === etat.profil.accord_actif_id) && dispo[0]) {
+            etat.profil.accord_actif_id = dispo[0].id;
+          }
+          sauvegarderDonneesLocales();
+          dessinerBoutonsAccords();
+          rendreDetailsAccord(obtenirAccordActif());
+          dessinerManche();
+        });
+      });
+
+      document.getElementById("btn-orientation").addEventListener("click", () => {
+        etat.profil.gaucher = !etat.profil.gaucher;
+        document.getElementById("btn-orientation").textContent = `Mode : ${etat.profil.gaucher ? "Gaucher" : "Droitier"}`;
+        sauvegarderDonneesLocales();
+        dessinerManche();
+      });
+
+      document.getElementById("btn-mode-affichage").addEventListener("click", () => {
+        const ordre = ["doigts", "notes", "les_deux"];
+        const idx = ordre.indexOf(etat.profil.mode_affichage);
+        etat.profil.mode_affichage = ordre[(idx + 1) % ordre.length];
+        document.getElementById("btn-mode-affichage").textContent = libelleModeAffichage();
+        sauvegarderDonneesLocales();
+        dessinerManche();
+      });
+
+      document.getElementById("btn-toggle-manche").addEventListener("click", () => {
+        const conteneur = document.getElementById("conteneur-manche-repliable");
+        const btnMode = document.getElementById("btn-mode-affichage");
+        const btnToggle = document.getElementById("btn-toggle-manche");
+        const estMasque = conteneur.classList.toggle("cache");
+        btnMode.classList.toggle("cache", estMasque);
+        btnToggle.textContent = estMasque ? "Explorer le manche (12 cases)" : "Masquer le manche (12 cases)";
+        if (!estMasque) dessinerManche();
+      });
+
+      document.getElementById("btn-jouer-accord").addEventListener("click", () => {
+        jouerAccord(obtenirAccordActif());
+      });
+
+      // Pupitre
+      document.getElementById("select-partition").addEventListener("change", (e) => {
+        etat.profil.partition_active_id = e.target.value;
+        indexMesurePupitre = 0;
+        indexTempsPupitre = 0;
+        const part = obtenirPartitionActive();
+        if (part) {
+          etat.profil.bpm_defaut = Math.min(220, Math.max(35, Number(part.bpm) || 80));
+          etat.profil.signature = Number(part.signature) || 4;
+          document.getElementById("curseur-bpm").value = String(etat.profil.bpm_defaut);
+          document.getElementById("valeur-bpm").textContent = String(etat.profil.bpm_defaut);
+          document.getElementById("select-signature").value = String(etat.profil.signature);
+        }
+        sauvegarderDonneesLocales();
+        rendreAffichagePupitre();
+        if (pupitreActif) demarrerIntervallePupitre();
+      });
+
+      document.getElementById("curseur-vitesse-pupitre").addEventListener("input", (e) => {
+        etat.profil.vitesse_pupitre_pct = Number(e.target.value);
+        sauvegarderDonneesLocales();
+        rendreAffichagePupitre();
+        if (pupitreActif) demarrerIntervallePupitre();
+      });
+
+      document.getElementById("btn-pupitre-lire").addEventListener("click", basculerPupitre);
+
+      document.getElementById("case-pupitre-boucle").addEventListener("change", (e) => {
+        etat.profil.boucle_pupitre = e.target.checked;
+        sauvegarderDonneesLocales();
+      });
+
+      document.getElementById("btn-pupitre-plein-ecran").addEventListener("click", () => {
+        const section = document.getElementById("ecran-pupitre");
+        if (!document.fullscreenElement) {
+          if (section.requestFullscreen) section.requestFullscreen();
+        } else if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      });
+
+      document.getElementById("btn-pupitre-importer").addEventListener("click", () => {
+        document.getElementById("champ-fichier-partitions").click();
+      });
+
+      document.getElementById("champ-fichier-partitions").addEventListener("change", (e) => {
+        importerPartitionsJson(e.target.files[0]);
+        e.target.value = "";
+      });
+
+      document.getElementById("btn-pupitre-exemple").addEventListener("click", () => {
+        document.getElementById("code-exemple-json").textContent = JSON.stringify(EXEMPLE_PARTITIONS_JSON, null, 2);
+        document.getElementById("modale-exemple-json").classList.remove("cache");
+      });
+
+      document.getElementById("btn-fermer-exemple").addEventListener("click", () => {
+        document.getElementById("modale-exemple-json").classList.add("cache");
+      });
+
+      document.getElementById("btn-copier-exemple").addEventListener("click", () => {
+        const texte = document.getElementById("code-exemple-json").textContent;
+        const zone = document.createElement("textarea");
+        zone.value = texte;
+        document.body.appendChild(zone);
+        zone.select();
+        document.execCommand("copy");
+        zone.remove();
+        document.getElementById("btn-copier-exemple").textContent = "Copié !";
+        setTimeout(() => {
+          document.getElementById("btn-copier-exemple").textContent = "Copier l'exemple";
+        }, 1500);
+      });
+
+      // Import / Création de partition en 2 temps via Gemini
+      const btnCopierPrompt = document.getElementById("btn-copier-prompt-gemini");
+      btnCopierPrompt.addEventListener("click", () => {
+        const zoneTemp = document.createElement("textarea");
+        zoneTemp.value = PROMPT_GEMINI_PARTITIONS;
+        document.body.appendChild(zoneTemp);
+        zoneTemp.select();
+        document.execCommand("copy");
+        zoneTemp.remove();
+
+        btnCopierPrompt.textContent = "Prompt copié !";
+        document.getElementById("badge-copie-prompt").textContent = "Collez-le dans Gemini avec votre photo / PDF / texte";
+        setTimeout(() => {
+          btnCopierPrompt.textContent = "Copier le prompt Gemini";
+          document.getElementById("badge-copie-prompt").textContent = "Format strict : 19 accords supportés";
+        }, 2500);
+      });
+
+      const champJsonGemini = document.getElementById("champ-json-gemini");
+      champJsonGemini.addEventListener("input", () => {
+        champJsonGemini.style.height = "auto";
+        champJsonGemini.style.height = `${champJsonGemini.scrollHeight}px`;
+      });
+
+      document.getElementById("btn-ajouter-partition-gemini").addEventListener("click", () => {
+        if (importerTexteJsonPartitions(champJsonGemini.value)) {
+          champJsonGemini.value = "";
+          champJsonGemini.style.height = "auto";
+        }
+      });
+
+      document.getElementById("btn-vider-json-gemini").addEventListener("click", () => {
+        champJsonGemini.value = "";
+        champJsonGemini.style.height = "auto";
+      });
+
+      // Métronome
+      document.getElementById("btn-metronome-toggle").addEventListener("click", basculerMetronome);
+      document.getElementById("btn-tap-tempo").addEventListener("click", () => {
+        const maintenant = performance.now();
+        if (historiqueTap.length && maintenant - historiqueTap[historiqueTap.length - 1] > 2000) {
+          historiqueTap = [];
+        }
+        historiqueTap.push(maintenant);
+        if (historiqueTap.length > 5) historiqueTap.shift();
+        if (historiqueTap.length >= 2) {
+          let somme = 0;
+          for (let i = 1; i < historiqueTap.length; i++) {
+            somme += historiqueTap[i] - historiqueTap[i - 1];
+          }
+          appliquerBpm(Math.round(60000 / (somme / (historiqueTap.length - 1))));
+        }
+      });
+
+      document.getElementById("curseur-bpm").addEventListener("input", (e) => appliquerBpm(e.target.value));
+      document.querySelectorAll("[data-delta-bpm]").forEach((btn) => {
+        btn.addEventListener("click", () => appliquerBpm(etat.profil.bpm_defaut + Number(btn.dataset.deltaBpm)));
+      });
+
+      document.getElementById("select-signature").addEventListener("change", (e) => {
+        etat.profil.signature = Number(e.target.value);
+        indexTempsMetronome = 0;
+        dessinerPastillesMetronome(-1);
+        sauvegarderDonneesLocales();
+      });
+
+      document.getElementById("curseur-volume").addEventListener("input", (e) => {
+        etat.profil.volume_pct = Number(e.target.value);
+        document.getElementById("valeur-volume").textContent = `${etat.profil.volume_pct} %`;
+        sauvegarderDonneesLocales();
+      });
+
+      document.getElementById("case-accent").addEventListener("change", (e) => {
+        etat.profil.accent_temps_1 = e.target.checked;
+        sauvegarderDonneesLocales();
+      });
+
+      // Journal & JSON
+      const champNote = document.getElementById("champ-note-seance");
+      champNote.addEventListener("input", () => {
+        champNote.style.height = "auto";
+        champNote.style.height = `${champNote.scrollHeight}px`;
+      });
+
+      document.getElementById("btn-ajouter-seance").addEventListener("click", () => {
+        const dureeMin = Math.max(1, Number(document.getElementById("champ-duree").value) || 15);
+        const note = champNote.value.trim();
+        const accord = obtenirAccordActif();
+
+        etat.journal.seances.push({
+          id: `sea_${Date.now()}`,
+          date: new Date().toISOString().slice(0, 10),
+          accord: accord ? accord.symbole : "-",
+          bpm: etat.profil.bpm_defaut,
+          duree_secondes: dureeMin * 60,
+          notes_utilisateur: note
+        });
+        etat.journal.temps_total_secondes = (etat.journal.temps_total_secondes || 0) + dureeMin * 60;
+
+        champNote.value = "";
+        champNote.style.height = "auto";
+        sauvegarderDonneesLocales();
+        rendreJournal();
+        afficherStatut("Séance ajoutée au journal local.", "succes");
+      });
+
+      document.getElementById("btn-exporter-json").addEventListener("click", exporterJson);
+      document.getElementById("btn-importer-json").addEventListener("click", () => {
+        document.getElementById("champ-fichier-json").click();
+      });
+      document.getElementById("champ-fichier-json").addEventListener("change", (e) => {
+        importerJsonComplet(e.target.files[0]);
+        e.target.value = "";
+      });
+
+      document.getElementById("btn-reinitialiser").addEventListener("click", () => {
+        document.getElementById("modale-confirmation").classList.remove("cache");
+      });
+      document.getElementById("btn-annuler-reinit").addEventListener("click", () => {
+        document.getElementById("modale-confirmation").classList.add("cache");
+      });
+      document.getElementById("btn-confirmer-reinit").addEventListener("click", () => {
+        arreterMetronome();
+        arreterPupitre();
+        etat = cloner(DONNEES_DEFAUT);
+        sauvegarderDonneesLocales();
+        document.getElementById("modale-confirmation").classList.add("cache");
+        synchroniserInterface();
+        afficherStatut("Données réinitialisées aux valeurs par défaut.", "succes");
+      });
+
+      // Démarrage initial
+      synchroniserInterface();
+    });
+  </script>
+</body>
+</html>
